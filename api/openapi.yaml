@@ -1,0 +1,213 @@
+openapi: 3.0.3
+info:
+  title: Green Campus Energy Monitor API
+  description: >
+    REST API contract for monitoring energy consumption, CO2 emissions,
+    and anomaly alerts across Lviv Polytechnic academic buildings (SE4GD).
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development server (mock/prototype)
+
+tags:
+  - name: Telemetry
+    description: Ingestion of sensor readings
+  - name: Analytics
+    description: Aggregated energy consumption data for the dashboard
+  - name: Alerts
+    description: Anomaly detection and alert management
+
+paths:
+  /telemetry:
+    post:
+      tags: [Telemetry]
+      summary: Submit a new sensor reading
+      operationId: ingestTelemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryPayload'
+      responses:
+        '201':
+          description: Reading accepted and queued for storage
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: accepted
+                  reading_id:
+                    type: integer
+                    example: 10452
+        '400':
+          description: Invalid JSON payload or missing required fields
+        '409':
+          description: Duplicate reading for the same sensor_id and recorded_at
+        '422':
+          description: Validation error (e.g., negative value or unknown sensor_type)
+
+  /buildings/{building_id}/consumption:
+    get:
+      tags: [Analytics]
+      summary: Get aggregated energy consumption for a building
+      operationId: getBuildingConsumption
+      parameters:
+        - name: building_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-12-15T00:00:00Z'
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: '2026-12-22T23:59:59Z'
+        - name: granularity
+          in: query
+          schema:
+            type: string
+            enum: [hourly, daily]
+            default: hourly
+      responses:
+        '200':
+          description: Aggregated energy consumption series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumptionResponse'
+        '404':
+          description: Building not found
+
+  /alerts:
+    get:
+      tags: [Alerts]
+      summary: List anomaly alerts
+      operationId: listAlerts
+      parameters:
+        - name: is_resolved
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [warning, critical]
+      responses:
+        '200':
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alert'
+
+  /alerts/{alert_id}/resolve:
+    patch:
+      tags: [Alerts]
+      summary: Mark an alert as resolved
+      operationId: resolveAlert
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 12
+      responses:
+        '200':
+          description: Alert successfully resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '404':
+          description: Alert not found
+
+components:
+  schemas:
+    TelemetryPayload:
+      type: object
+      required: [sensor_id, recorded_at, value, unit]
+      properties:
+        sensor_id:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        recorded_at:
+          type: string
+          format: date-time
+          example: '2026-12-22T18:30:00Z'
+        value:
+          type: number
+          minimum: 0
+          example: 4.52
+        unit:
+          type: string
+          enum: [kWh, C, ppm, m3]
+          example: kWh
+
+    ConsumptionResponse:
+      type: object
+      properties:
+        building_id:
+          type: integer
+          example: 5
+        building_name:
+          type: string
+          example: 5th Academic Building (IKNI)
+        total_kwh:
+          type: number
+          example: 412.8
+        estimated_co2_kg:
+          type: number
+          example: 165.12
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              bucket:
+                type: string
+                format: date-time
+              kwh:
+                type: number
+
+    Alert:
+      type: object
+      properties:
+        alert_id:
+          type: integer
+          example: 12
+        sensor_id:
+          type: string
+          format: uuid
+        severity:
+          type: string
+          enum: [warning, critical]
+        message:
+          type: string
+          example: Peak power threshold exceeded in Building 5 after 20:00
+        created_at:
+          type: string
+          format: date-time
+        is_resolved:
+          type: boolean
+          example: false

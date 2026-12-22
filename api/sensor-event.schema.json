@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SensorTelemetryEvent",
+  "description": "Event payload published by campus IoT sensors to the RabbitMQ telemetry queue.",
+  "type": "object",
+  "required": ["event_id", "sensor_id", "building_id", "sensor_type", "recorded_at", "value", "unit"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sensor_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "building_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sensor_type": {
+      "type": "string",
+      "enum": ["electricity_kwh", "temperature_c", "co2_ppm", "water_m3"]
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["kWh", "C", "ppm", "m3"]
+    }
+  },
+  "additionalProperties": false
+}
