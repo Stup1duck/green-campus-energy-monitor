@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Green Campus Energy Monitor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#111113] text-zinc-100 min-h-screen font-sans antialiased">
+  <div class="max-w-6xl mx-auto px-5 py-8">
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-zinc-800 mb-6">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Green Campus Energy Monitor</h1>
+        <p class="text-sm text-zinc-400 mt-1">Lviv Polytechnic National University · 7-day telemetry overview</p>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="text-sm font-medium text-zinc-400">Building</span>
+        <div class="relative w-56" id="buildingDropdown">
+          <button
+            type="button"
+            id="dropdownBtn"
+            class="w-full flex items-center justify-between bg-[#18181b] border border-zinc-700 hover:border-violet-500/70 focus:outline-none focus:ring-2 focus:ring-violet-500/25 focus:border-violet-500 rounded-md px-3 py-1.5 text-sm text-zinc-100 transition-colors"
+          >
+            <span id="dropdownLabel" class="truncate">All Buildings</span>
+            <svg class="h-4 w-4 text-zinc-400 shrink-0 ml-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          <ul
+            id="dropdownMenu"
+            class="hidden absolute right-0 z-20 mt-1 w-full bg-[#18181b] border border-zinc-700 rounded-md shadow-xl py-1 text-sm overflow-hidden"
+          ></ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-[#18181b] border border-zinc-800 rounded-lg p-4">
+        <p class="text-xs font-medium text-zinc-400">Total Energy (7d)</p>
+        <p id="kpiTotalKwh" class="text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">—</p>
+      </div>
+      <div class="bg-[#18181b] border border-zinc-800 rounded-lg p-4">
+        <p class="text-xs font-medium text-zinc-400">Estimated CO₂</p>
+        <p id="kpiCo2" class="text-2xl font-semibold text-zinc-100 mt-1.5 tabular-nums">—</p>
+      </div>
+      <div class="bg-[#18181b] border border-zinc-800 rounded-lg p-4">
+        <p class="text-xs font-medium text-zinc-400">Savings vs Last Week</p>
+        <p id="kpiSavings" class="text-2xl font-semibold text-violet-400 mt-1.5 tabular-nums">—</p>
+      </div>
+      <div class="bg-[#18181b] border border-zinc-800 rounded-lg p-4">
+        <p class="text-xs font-medium text-zinc-400">Active Alerts</p>
+        <p id="kpiAlerts" class="text-2xl font-semibold text-red-400 mt-1.5 tabular-nums">—</p>
+      </div>
+    </section>
+
+    <section class="bg-[#18181b] border border-zinc-800 rounded-lg p-5 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-zinc-100">Hourly Consumption (kWh)</h2>
+        <span class="text-xs text-zinc-500">UTC</span>
+      </div>
+      <div class="h-72">
+        <canvas id="energyChart"></canvas>
+      </div>
+    </section>
+
+    <section class="bg-[#18181b] border border-zinc-800 rounded-lg p-5">
+      <h2 class="text-sm font-semibold text-zinc-100 mb-3">Anomaly Alerts</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-800 text-xs font-medium text-zinc-500 uppercase tracking-wide">
+              <th class="py-2.5 pr-4">Severity</th>
+              <th class="py-2.5 pr-4">Building</th>
+              <th class="py-2.5 pr-4">Message</th>
+              <th class="py-2.5 pr-4">Status</th>
+              <th class="py-2.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody" class="divide-y divide-zinc-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -45,7 +45,7 @@ for hour_offset in range(7 * 24):
         else:
             base = random.uniform(5.0, 10.0)
 
-        if s["building_id"] == 4 and hour == 2 and hour_offset in (50, 122):
+        if s["building_id"] == 4 and hour_offset in (50, 122):
             base = round(random.uniform(36.0, 44.0), 2)
             alerts.append({
                 "sensor_id": s["sensor_id"],
@@ -56,7 +56,7 @@ for hour_offset in range(7 * 24):
                 "is_resolved": False,
             })
 
-        if s["building_id"] == 1 and hour == 14 and hour_offset == 86:
+        if s["building_id"] == 1 and hour_offset == 86:
             base = 61.5
             alerts.append({
                 "sensor_id": s["sensor_id"],
